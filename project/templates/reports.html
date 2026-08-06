@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Reports - StudentMS{% endblock %}
+{% block header %}Reports{% endblock %}
+{% block content %}
+<div class="reports-toolbar">
+    <button onclick="window.print()" class="btn-primary"><i class="fas fa-print"></i> Print Report</button>
+    <button onclick="exportPDF()" class="btn-secondary"><i class="fas fa-file-pdf"></i> Export PDF</button>
+</div>
+
+<div class="table-card glass" id="reportArea">
+    <div class="chart-head">
+        <h3><i class="fas fa-file-alt"></i> Comprehensive Student Report</h3>
+        <span class="chip">{{ students|length }} students</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table" id="reportTable">
+            <thead>
+                <tr>
+                    <th>Student ID</th><th>Name</th><th>Course</th><th>Department</th>
+                    <th>Attendance %</th><th>Avg Marks</th><th>Grade</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                {% set pct = (s['present']/s['total_att']*100)|round(1) if s['total_att'] else 0 %}
+                {% set avg = s['avg_marks']|round(1) if s['avg_marks'] else 0 %}
+                <tr>
+                    <td>{{ s['student_id'] }}</td>
+                    <td>{{ s['full_name'] }}</td>
+                    <td>{{ s['course'] or '-' }}</td>
+                    <td>{{ s['department'] or '-' }}</td>
+                    <td>
+                        <div class="progress inline-progress">
+                            <div class="progress-bar" style="width:{{ pct }}%"></div>
+                            <span class="progress-text">{{ pct }}%</span>
+                        </div>
+                    </td>
+                    <td>{{ avg }}</td>
+                    <td><span class="badge badge-purple">{{ s.grade }}</span></td>
+                </tr>
+                {% else %}
+                <tr><td colspan="7" class="empty-state">No data available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function exportPDF() {
+    // Lightweight PDF export using browser print-to-PDF
+    window.print();
+}
+</script>
+{% endblock %}

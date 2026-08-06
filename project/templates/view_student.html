@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Student Profile - StudentMS{% endblock %}
+{% block header %}Student Profile{% endblock %}
+{% block content %}
+<div class="profile-header glass">
+    <div class="profile-cover"></div>
+    <div class="profile-body">
+        <div class="profile-avatar">
+            {% if student['photo'] %}
+            <img src="{{ url_for('static', filename='uploads/' + student['photo']) }}">
+            {% else %}
+            <div class="placeholder">{{ student['full_name'][:1]|upper }}</div>
+            {% endif %}
+        </div>
+        <div class="profile-meta">
+            <h2>{{ student['full_name'] }}</h2>
+            <p>{{ student['student_id'] }} • {{ student['department'] or 'No department' }}</p>
+            <div class="profile-tags">
+                <span class="chip">{{ student['course'] or 'No course' }}</span>
+                <span class="chip">{{ student['year'] or 'No year' }}</span>
+                <span class="chip">{{ student['gender'] or 'N/A' }}</span>
+            </div>
+        </div>
+        <div class="profile-actions">
+            <a href="{{ url_for('edit_student', sid=student['id']) }}" class="btn-secondary"><i class="fas fa-pen"></i> Edit</a>
+            <a href="{{ url_for('students') }}" class="btn-ghost"><i class="fas fa-arrow-left"></i> Back</a>
+        </div>
+    </div>
+</div>
+
+<div class="profile-grid">
+    <div class="info-card glass">
+        <h3 class="card-title"><i class="fas fa-id-card"></i> Personal Information</h3>
+        <div class="info-list">
+            <div class="info-row"><span>Date of Birth</span><strong>{{ student['dob'] or '-' }}</strong></div>
+            <div class="info-row"><span>Email</span><strong>{{ student['email'] or '-' }}</strong></div>
+            <div class="info-row"><span>Phone</span><strong>{{ student['phone'] or '-' }}</strong></div>
+            <div class="info-row"><span>Address</span><strong>{{ student['address'] or '-' }}</strong></div>
+            <div class="info-row"><span>Admission Date</span><strong>{{ student['admission_date'] or '-' }}</strong></div>
+        </div>
+    </div>
+    <div class="info-card glass">
+        <h3 class="card-title"><i class="fas fa-chart-pie"></i> Performance Summary</h3>
+        <div class="perf-grid">
+            <div class="perf-item">
+                <span class="perf-label">Attendance</span>
+                <span class="perf-value">{{ att_pct }}%</span>
+                <div class="progress"><div class="progress-bar" style="width:{{ att_pct }}%"></div></div>
+            </div>
+            <div class="perf-item">
+                <span class="perf-label">GPA (est.)</span>
+                <span class="perf-value">{{ gpa }}</span>
+                <div class="progress"><div class="progress-bar" style="width:{{ (gpa/4*100)|round }}%"></div></div>
+            </div>
+            <div class="perf-item">
+                <span class="perf-label">Days Present</span>
+                <span class="perf-value">{{ present }}/{{ total_att }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="profile-grid">
+    <div class="info-card glass">
+        <h3 class="card-title"><i class="fas fa-clipboard-check"></i> Attendance History</h3>
+        <div class="table-wrap">
+            <table class="data-table compact">
+                <thead><tr><th>Date</th><th>Status</th></tr></thead>
+                <tbody>
+                    {% for a in attendance %}
+                    <tr><td>{{ a['date'] }}</td><td><span class="badge {% if a['status']=='Present' %}badge-green{% else %}badge-red{% endif %}">{{ a['status'] }}</span></td></tr>
+                    {% else %}
+                    <tr><td colspan="2" class="empty-state">No attendance records.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="info-card glass">
+        <h3 class="card-title"><i class="fas fa-book-open"></i> Marks Breakdown</h3>
+        <div class="table-wrap">
+            <table class="data-table compact">
+                <thead><tr><th>Subject</th><th>Marks</th><th>Grade</th></tr></thead>
+                <tbody>
+                    {% for m in marks %}
+                    <tr><td>{{ m['subject'] }}</td><td>{{ m['marks'] }}</td><td><span class="badge badge-purple">{{ m['grade'] }}</span></td></tr>
+                    {% else %}
+                    <tr><td colspan="3" class="empty-state">No marks recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

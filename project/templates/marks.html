@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Marks - StudentMS{% endblock %}
+{% block header %}Marks Management{% endblock %}
+{% block content %}
+<div class="form-card glass compact-form">
+    <div class="form-head">
+        <div class="form-icon"><i class="fas fa-plus"></i></div>
+        <div><h3>Add Marks</h3><p class="muted">Record marks for a student in a subject.</p></div>
+    </div>
+    <form method="POST" class="inline-form wrap">
+        <div class="field">
+            <label>Student</label>
+            <select name="student_id" required>
+                <option value="">Select student...</option>
+                {% for s in students %}<option value="{{ s['student_id'] }}">{{ s['full_name'] }} ({{ s['student_id'] }})</option>{% endfor %}
+            </select>
+        </div>
+        <div class="field">
+            <label>Subject</label>
+            <input type="text" name="subject" required placeholder="Mathematics">
+        </div>
+        <div class="field">
+            <label>Marks (0-100)</label>
+            <input type="number" name="marks" min="0" max="100" step="0.5" required placeholder="85">
+        </div>
+        <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Add</button>
+    </form>
+</div>
+
+<div class="table-card glass">
+    <div class="chart-head">
+        <h3><i class="fas fa-list"></i> All Marks Records</h3>
+        <span class="chip">{{ marks|length }} records</span>
+    </div>
+    <div class="table-wrap">
+        <table class="data-table">
+            <thead><tr><th>Student ID</th><th>Name</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Actions</th></tr></thead>
+            <tbody>
+                {% for m in marks %}
+                <tr>
+                    <td>{{ m['student_id'] }}</td>
+                    <td>{{ m['full_name'] }}</td>
+                    <td>{{ m['subject'] }}</td>
+                    <td>
+                        <form method="post" action="{{ url_for('update_marks', mid=m['id']) }}" class="inline-edit">
+                            <input type="number" name="marks" value="{{ m['marks'] }}" min="0" max="100" step="0.5">
+                            <button type="submit" class="icon-btn edit" title="Update"><i class="fas fa-check"></i></button>
+                        </form>
+                    </td>
+                    <td><span class="badge badge-purple">{{ m['grade'] }}</span></td>
+                    <td>
+                        <form method="post" action="{{ url_for('delete_marks', mid=m['id']) }}" class="inline" onsubmit="return confirm('Delete this record?');">
+                            <button class="icon-btn danger" title="Delete"><i class="fas fa-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="empty-state">No marks recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

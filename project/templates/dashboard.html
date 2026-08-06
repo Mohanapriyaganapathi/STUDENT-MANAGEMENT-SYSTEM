@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - StudentMS{% endblock %}
+{% block header %}Dashboard{% endblock %}
+{% block content %}
+<!-- Stat cards -->
+<div class="stat-grid">
+    <div class="stat-card glass" data-target="{{ total_students }}">
+        <div class="stat-icon icon-purple"><i class="fas fa-user-graduate"></i></div>
+        <div class="stat-info">
+            <span class="stat-label">Total Students</span>
+            <span class="stat-value count-up">0</span>
+        </div>
+        <div class="stat-spark"><i class="fas fa-arrow-up"></i> Active</div>
+    </div>
+    <div class="stat-card glass" data-target="{{ total_courses }}">
+        <div class="stat-icon icon-violet"><i class="fas fa-layer-group"></i></div>
+        <div class="stat-info">
+            <span class="stat-label">Total Courses</span>
+            <span class="stat-value count-up">0</span>
+        </div>
+        <div class="stat-spark"><i class="fas fa-book"></i> Offered</div>
+    </div>
+    <div class="stat-card glass" data-target="{{ att_pct }}" data-suffix="%">
+        <div class="stat-icon icon-mauve"><i class="fas fa-clipboard-check"></i></div>
+        <div class="stat-info">
+            <span class="stat-label">Attendance</span>
+            <span class="stat-value count-up">0</span>
+        </div>
+        <div class="stat-spark"><i class="fas fa-percentage"></i> Present rate</div>
+    </div>
+    <div class="stat-card glass" data-target="{{ avg_marks }}" data-suffix="">
+        <div class="stat-icon icon-deep"><i class="fas fa-award"></i></div>
+        <div class="stat-info">
+            <span class="stat-label">Average Marks</span>
+            <span class="stat-value count-up">0</span>
+        </div>
+        <div class="stat-spark"><i class="fas fa-chart-bar"></i> Overall</div>
+    </div>
+</div>
+
+<!-- Charts -->
+<div class="chart-grid">
+    <div class="chart-card glass">
+        <div class="chart-head">
+            <h3><i class="fas fa-chart-area"></i> Attendance Trend</h3>
+            <span class="chip">Last 7 records</span>
+        </div>
+        <canvas id="trendChart" height="180"></canvas>
+    </div>
+    <div class="chart-card glass">
+        <div class="chart-head">
+            <h3><i class="fas fa-chart-pie"></i> Gender Distribution</h3>
+            <span class="chip">All students</span>
+        </div>
+        <canvas id="genderChart" height="180"></canvas>
+    </div>
+</div>
+
+<div class="chart-grid">
+    <div class="chart-card glass wide">
+        <div class="chart-head">
+            <h3><i class="fas fa-building"></i> Department Distribution</h3>
+            <span class="chip">Enrollment</span>
+        </div>
+        <canvas id="deptChart" height="160"></canvas>
+    </div>
+</div>
+
+<!-- Recent activity -->
+<div class="recent-card glass">
+    <div class="chart-head">
+        <h3><i class="fas fa-history"></i> Recent Students</h3>
+        <a href="{{ url_for('students') }}" class="link-action">View all <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div class="recent-list">
+        {% for r in recent %}
+        <div class="recent-item">
+            <div class="recent-avatar">{{ r['full_name'][:1]|upper }}</div>
+            <div class="recent-info">
+                <span class="recent-name">{{ r['full_name'] }}</span>
+                <span class="recent-meta">{{ r['student_id'] }} • Admitted {{ r['admission_date'] or 'N/A' }}</span>
+            </div>
+            <span class="recent-tag"><i class="fas fa-user-plus"></i></span>
+        </div>
+        {% else %}
+        <p class="empty-state">No students yet. Add one from the Students page.</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const trendLabels = {{ trend_labels|tojson }};
+const trendPcts = {{ trend_pcts|tojson }};
+const genderLabels = {{ gender_labels|tojson }};
+const genderCounts = {{ gender_counts|tojson }};
+const deptLabels = {{ dept_labels|tojson }};
+const deptCounts = {{ dept_counts|tojson }};
+
+const PURPLE = '#8A2BE2';
+const PURPLES = ['#6A0DAD','#8A2BE2','#9370DB','#B19CD9','#C9B6E8','#D6C7F0'];
+
+window.addEventListener('DOMContentLoaded', () => {
+    // Trend
+    new Chart(document.getElementById('trendChart'), {
+        type: 'line',
+        data: { labels: trendLabels, datasets: [{
+            label: 'Attendance %', data: trendPcts,
+            borderColor: PURPLE, backgroundColor: 'rgba(138,43,226,.15)',
+            fill: true, tension: .4, pointRadius: 5, pointBackgroundColor: PURPLE,
+            borderWidth: 3
+        }]},
+        options: { responsive: true, plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, max: 100 } } }
+    });
+    // Gender
+    new Chart(document.getElementById('genderChart'), {
+        type: 'doughnut',
+        data: { labels: genderLabels.length ? genderLabels : ['No data'],
+            datasets: [{ data: genderCounts.length ? genderCounts : [1],
+                backgroundColor: PURPLES, borderWidth: 0 }] },
+        options: { responsive: true, cutout: '65%',
+            plugins: { legend: { position: 'bottom' } } }
+    });
+    // Department
+    new Chart(document.getElementById('deptChart'), {
+        type: 'bar',
+        data: { labels: deptLabels.length ? deptLabels : ['No data'],
+            datasets: [{ label: 'Students', data: deptCounts.length ? deptCounts : [0],
+                backgroundColor: PURPLE, borderRadius: 8, maxBarThickness: 50 }] },
+        options: { responsive: true, plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+    });
+});
+</script>
+{% endblock %}

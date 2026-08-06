@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Login - StudentMS{% endblock %}
+{% block content_noauth %}
+<div class="login-wrapper">
+    <div class="login-card glass">
+        <div class="login-illustration">
+            <div class="login-badge"><i class="fas fa-graduation-cap"></i></div>
+            <h2>Advanced Student<br>Management System</h2>
+            <p class="login-sub">Sign in to manage students, attendance, marks and more.</p>
+            <ul class="login-features">
+                <li><i class="fas fa-check"></i> Student records & profiles</li>
+                <li><i class="fas fa-check"></i> Attendance & marks tracking</li>
+                <li><i class="fas fa-check"></i> Reports & analytics</li>
+            </ul>
+        </div>
+        <div class="login-form-side">
+            <h3>Welcome Back</h3>
+            <p class="muted">Please log in to your admin account</p>
+            <form method="POST" class="login-form">
+                <div class="field">
+                    <label>Username</label>
+                    <div class="input-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" name="username" placeholder="admin" required autofocus>
+                    </div>
+                </div>
+                <div class="field">
+                    <label>Password</label>
+                    <div class="input-icon">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" name="password" placeholder="••••••••" required>
+                        <button type="button" class="toggle-pw" tabindex="-1"><i class="fas fa-eye"></i></button>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary btn-block">
+                    <span>Login</span><i class="fas fa-arrow-right"></i>
+                </button>
+            </form>
+            <p class="demo-hint">Demo credentials — <strong>admin</strong> / <strong>admin123</strong></p>
+        </div>
+    </div>
+</div>
+{% endblock %}

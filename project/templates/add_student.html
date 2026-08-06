@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Add Student - StudentMS{% endblock %}
+{% block header %}Add New Student{% endblock %}
+{% block content %}
+<div class="form-card glass">
+    <div class="form-head">
+        <div class="form-icon"><i class="fas fa-user-plus"></i></div>
+        <div>
+            <h3>Student Information</h3>
+            <p class="muted">Fill in the details below to enroll a new student.</p>
+        </div>
+    </div>
+    <form method="POST" enctype="multipart/form-data" class="student-form">
+        <div class="form-grid">
+            <div class="field">
+                <label>Student ID <span class="req">*</span></label>
+                <input type="text" name="student_id" required placeholder="STU001">
+            </div>
+            <div class="field">
+                <label>Full Name <span class="req">*</span></label>
+                <input type="text" name="full_name" required placeholder="John Doe">
+            </div>
+            <div class="field">
+                <label>Gender</label>
+                <select name="gender">
+                    <option value="">Select...</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Date of Birth</label>
+                <input type="date" name="dob">
+            </div>
+            <div class="field">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="john@example.com">
+            </div>
+            <div class="field">
+                <label>Phone</label>
+                <input type="text" name="phone" placeholder="+1 234 567 890">
+            </div>
+            <div class="field">
+                <label>Course</label>
+                <select name="course">
+                    <option value="">Select course...</option>
+                    {% for c in courses %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+                </select>
+            </div>
+            <div class="field">
+                <label>Department</label>
+                <input type="text" name="department" placeholder="Computer Science">
+            </div>
+            <div class="field">
+                <label>Year</label>
+                <select name="year">
+                    <option value="">Select...</option>
+                    <option value="1st Year">1st Year</option>
+                    <option value="2nd Year">2nd Year</option>
+                    <option value="3rd Year">3rd Year</option>
+                    <option value="4th Year">4th Year</option>
+                </select>
+            </div>
+            <div class="field">
+                <label>Admission Date</label>
+                <input type="date" name="admission_date">
+            </div>
+            <div class="field full">
+                <label>Address</label>
+                <textarea name="address" rows="2" placeholder="123 Main Street, City"></textarea>
+            </div>
+            <div class="field full">
+                <label>Profile Photo</label>
+                <div class="upload-box">
+                    <input type="file" name="photo" accept="image/*" id="photoInput" hidden>
+                    <label for="photoInput" class="upload-label">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <span>Click to upload a photo</span>
+                        <small>JPG, PNG, GIF</small>
+                    </label>
+                    <img id="photoPreview" class="upload-preview" hidden>
+                </div>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a href="{{ url_for('students') }}" class="btn-ghost">Cancel</a>
+            <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Save Student</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

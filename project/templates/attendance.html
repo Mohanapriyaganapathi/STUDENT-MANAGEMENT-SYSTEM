@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}Attendance - StudentMS{% endblock %}
+{% block header %}Attendance Management{% endblock %}
+{% block content %}
+<div class="tabs">
+    <button class="tab active" data-tab="mark"><i class="fas fa-check-circle"></i> Mark Attendance</button>
+    <button class="tab" data-tab="monthly"><i class="fas fa-calendar-alt"></i> Monthly Report</button>
+</div>
+
+<!-- Mark attendance -->
+<div class="tab-panel active" id="tab-mark">
+    <form method="get" class="inline-form">
+        <div class="field inline">
+            <label>Select Date</label>
+            <input type="date" name="date" value="{{ date or '' }}" required>
+        </div>
+        <button type="submit" class="btn-secondary"><i class="fas fa-search"></i> Load Students</button>
+    </form>
+
+    {% if date %}
+    <div class="table-card glass">
+        <div class="chart-head">
+            <h3><i class="fas fa-list-check"></i> Attendance for {{ date }}</h3>
+            <span class="chip">{{ students|length }} students</span>
+        </div>
+        <form method="post" class="attendance-form">
+            <input type="hidden" name="date" value="{{ date }}">
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead><tr><th>Student ID</th><th>Name</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for s in students %}
+                        <tr>
+                            <td>{{ s['student_id'] }}</td>
+                            <td>{{ s['full_name'] }}</td>
+                            <td>
+                                <input type="hidden" name="student_ids" value="{{ s['student_id'] }}">
+                                <label class="status-toggle">
+                                    <input type="checkbox" name="statuses" value="Present" {% if records.get(s['student_id']) == 'Present' %}checked{% endif %}>
+                                    <span class="toggle-slider">
+                                        <span class="opt-present">Present</span>
+                                        <span class="opt-absent">Absent</span>
+                                    </span>
+                                </label>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="3" class="empty-state">No students enrolled.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if students %}
+            <div class="form-actions">
+                <button type="submit" class="btn-primary"><i class="fas fa-save"></i> Save Attendance</button>
+            </div>
+            {% endif %}
+        </form>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Monthly report -->
+<div class="tab-panel" id="tab-monthly">
+    <form method="get" class="inline-form">
+        <div class="field inline">
+            <label>Select Month</label>
+            <input type="month" name="month" value="{{ month or '' }}">
+        </div>
+        <button type="submit" class="btn-secondary"><i class="fas fa-search"></i> Generate</button>
+    </form>
+
+    {% if month %}
+    <div class="table-card glass">
+        <div class="chart-head">
+            <h3><i class="fas fa-file-chart"></i> Monthly Report — {{ month }}</h3>
+            <button onclick="window.print()" class="btn-ghost"><i class="fas fa-print"></i> Print</button>
+        </div>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead><tr><th>Student ID</th><th>Name</th><th>Present</th><th>Total</th><th>Percentage</th></tr></thead>
+                <tbody>
+                    {% for m in monthly %}
+                    <tr>
+                        <td>{{ m['student_id'] }}</td>
+                        <td>{{ m['full_name'] }}</td>
+                        <td>{{ m['present'] }}</td>
+                        <td>{{ m['total'] }}</td>
+                        <td>
+                            {% set pct = (m['present']/m['total']*100)|round(1) if m['total'] else 0 %}
+                            <div class="progress inline-progress"><div class="progress-bar" style="width:{{ pct }}%"></div><span class="progress-text">{{ pct }}%</span></div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="empty-state">No data for this month.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

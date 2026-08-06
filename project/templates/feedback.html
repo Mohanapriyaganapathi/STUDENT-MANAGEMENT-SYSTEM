@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Feedback - StudentMS{% endblock %}
+{% block header %}Contact & Feedback{% endblock %}
+{% block content %}
+<div class="feedback-grid">
+    <div class="form-card glass">
+        <div class="form-head">
+            <div class="form-icon"><i class="fas fa-paper-plane"></i></div>
+            <div><h3>Send Feedback</h3><p class="muted">We'd love to hear from you.</p></div>
+        </div>
+        <form method="POST" class="student-form">
+            <div class="field">
+                <label>Your Name <span class="req">*</span></label>
+                <input type="text" name="name" required placeholder="Jane Doe">
+            </div>
+            <div class="field">
+                <label>Email <span class="req">*</span></label>
+                <input type="email" name="email" required placeholder="jane@example.com">
+            </div>
+            <div class="field">
+                <label>Message <span class="req">*</span></label>
+                <textarea name="message" rows="5" required placeholder="Your message..."></textarea>
+            </div>
+            <button type="submit" class="btn-primary btn-block"><i class="fas fa-paper-plane"></i> Submit Feedback</button>
+        </form>
+    </div>
+
+    <div class="messages-card glass">
+        <div class="chart-head">
+            <h3><i class="fas fa-inbox"></i> Received Messages</h3>
+            <span class="chip">{{ feedback|length }}</span>
+        </div>
+        <div class="message-list">
+            {% for f in feedback %}
+            <div class="message-item">
+                <div class="message-avatar">{{ f['name'][:1]|upper }}</div>
+                <div class="message-body">
+                    <div class="message-top">
+                        <strong>{{ f['name'] }}</strong>
+                        <span class="message-time">{{ f['created_at'] }}</span>
+                    </div>
+                    <span class="message-email">{{ f['email'] }}</span>
+                    <p>{{ f['message'] }}</p>
+                </div>
+                <form method="post" action="{{ url_for('delete_feedback', fid=f['id']) }}" class="inline" onsubmit="return confirm('Delete this message?');">
+                    <button class="icon-btn danger"><i class="fas fa-trash"></i></button>
+                </form>
+            </div>
+            {% else %}
+            <p class="empty-state">No messages yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
